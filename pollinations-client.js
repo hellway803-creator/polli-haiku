@@ -2,8 +2,8 @@
  * pollinations-client.js — Pollinations LLM + image generation (BYOP).
  * Used by polli-haiku to write haiku (chat) and illustrate them (image).
  *
- * Requires a Pollinations API key from https://enter.pollinations.ai/keys
- * (create one, then paste it into the app — stored locally in the browser).
+ * The visitor approves a scoped key with the <polli-connect> widget, so every
+ * call bills their own Pollen; no secret key is pasted into the page.
  */
 (async function (root) {
     const CHAT_URL = "https://gen.pollinations.ai/v1/chat/completions";
@@ -13,7 +13,7 @@
 
     root.PolliClient = {
         async chatCompletion(prompt, { apiKey, model = CHAT_MODEL, maxTokens = 200 } = {}) {
-            if (!apiKey) throw new Error("Missing Pollinations API key — get one at enter.pollinations.ai/keys");
+            if (!apiKey) throw new Error("Approve a Pollinations key with the Connect button first.");
             const res = await fetch(CHAT_URL, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
@@ -33,7 +33,7 @@
         },
 
         async generateImage(prompt, { apiKey, model = IMAGE_MODEL, width = 512, height = 512 } = {}) {
-            if (!apiKey) throw new Error("Missing Pollinations API key — get one at enter.pollinations.ai/keys");
+            if (!apiKey) throw new Error("Approve a Pollinations key with the Connect button first.");
             const res = await fetch(IMAGE_URL, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },

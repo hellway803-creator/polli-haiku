@@ -8,7 +8,7 @@ Turn any mood or topic into a **haiku written by the Pollinations LLM** (`gen.po
 
 Open `index.html` locally, or deploy to any static host (Cloudflare Pages / GitHub Pages).
 
-1. Paste a Pollinations API key from https://enter.pollinations.ai/keys (BYOP — you pay your own Pollen)
+1. Press **Connect** and approve a scoped key on the Pollinations consent screen (BYOP — you pay your own Pollen)
 2. Type a topic — *"rainy morning in Jakarta"*, *"a tired cat"*, anything
 3. Click **Write haiku + art ✨**
 4. The Polli LLM writes a 5-7-5 haiku, the Polli image model draws an illustration, and you can download the art

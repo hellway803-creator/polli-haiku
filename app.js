@@ -22,7 +22,7 @@
             el("status").className = "";
             const haiku = await polli.chatCompletion(
                 "Write a haiku (3 lines, 5-7-5 syllables) about: " + topic + ". Reply with only the haiku, no extra text.",
-                { apiKey, maxTokens: 120 },
+                { apiKey, maxTokens: 4000 },
             );
             el("haiku").textContent = haiku;
             el("status").textContent = "Haiku done. Illustrating with the Polli image model...";

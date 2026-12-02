@@ -9,7 +9,7 @@
     const CHAT_URL = "https://gen.pollinations.ai/v1/chat/completions";
     const IMAGE_URL = "https://gen.pollinations.ai/v1/images/generations";
     const CHAT_MODEL = "deepseek/deepseek-v4-flash";
-    const IMAGE_MODEL = "flux";
+    const IMAGE_MODEL = "black-forest-labs/flux.1-schnell";
 
     root.PolliClient = {
         async chatCompletion(prompt, { apiKey, model = CHAT_MODEL, maxTokens = 200 } = {}) {

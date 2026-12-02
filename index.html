@@ -3,41 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>polli-haiku — AI haiku written &amp; illustrated by Pollinations</title>
+<title>polli-haiku duel — two models write, you judge</title>
 <style>
   :root { color-scheme: dark; }
-  * { box-sizing: border-box; font-family: ui-monospace, monospace; }
-  body { max-width: 640px; margin: 0 auto; padding: 16px; background: #101014; color: #e8e8ec; text-align: center; }
-  h1 { font-size: 1.5rem; }
-  .card { border: 1px solid #333; border-radius: 12px; padding: 16px; margin: 12px 0; background: #181820; }
-  input[type=text] { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #444; background: #111; color: #eee; font-size: 1rem; }
-  button { padding: 10px 18px; border: 0; border-radius: 8px; background: #6c5ce7; color: #fff; cursor: pointer; margin-top: 10px; font-size: 1rem; }
-  button:disabled { opacity: 0.5; cursor: wait; }
-  img { max-width: 100%; border-radius: 10px; margin-top: 12px; border: 1px solid #333; }
-  pre { white-space: pre-wrap; font-family: inherit; font-size: 1.1rem; line-height: 1.6; min-height: 70px; border: 1px dashed #444; border-radius: 8px; padding: 12px; background: #101018; }
-  .hint { color: #999; font-size: 0.85rem; }
-  .err { color: #ff7675; }
-  .ok { color: #55efc4; }
+  * { box-sizing: border-box; }
+  body { max-width: 900px; margin: 0 auto; padding: 18px; background:#0f1016; color:#e8e8ec; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size:1.6rem; margin:0 0 6px; }
+  .sub { color:#9aa0b4; margin:0 0 16px; }
+  .card { border:1px solid #2a2d3a; border-radius:14px; padding:16px; background:#171922; margin:12px 0; }
+  .ask { display:flex; gap:10px; flex-wrap:wrap; }
+  input[type=text] { flex:1; min-width:220px; padding:11px; border-radius:10px; border:1px solid #3a3f52; background:#0f1118; color:#eee; font-size:1rem; }
+  button { padding:11px 16px; border:0; border-radius:10px; background:#6c5ce7; color:#fff; cursor:pointer; font-size:.95rem; font-weight:600; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .duel { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:680px) { .duel { grid-template-columns:1fr; } }
+  .model { border:1px solid #2a2d3a; border-radius:12px; padding:14px; background:#12141c; }
+  .model h3 { margin:0 0 8px; font-size:.95rem; color:#b9b4ff; }
+  .haiku { white-space:pre-wrap; font-family: ui-monospace, monospace; font-size:1.05rem; line-height:1.7; min-height:90px; border-left:3px solid #6c5ce7; padding-left:12px; }
+  .model .btn { width:100%; margin-top:10px; }
+  .win { border-color:#55efc4; box-shadow:0 0 0 1px #55efc4 inset; }
+  .status { color:#9aa0b4; font-size:.9rem; min-height:1.2em; }
+  .err { color:#ff7675; } .ok { color:#55efc4; }
+  .art img { max-width:100%; border-radius:12px; border:1px solid #2a2d3a; margin-top:10px; }
+  .board { display:flex; gap:10px; flex-wrap:wrap; }
+  .score { border:1px solid #2a2d3a; border-radius:999px; padding:5px 12px; font-size:.85rem; color:#cfd2e0; }
+  .hint { color:#8a90a6; font-size:.85rem; }
 </style>
 </head>
 <body>
-<h1>🌊 polli-haiku</h1>
-<p class="hint">Give a mood or topic — the <b>Pollinations LLM</b> writes a haiku and the <b>Pollinations image model</b> illustrates it. You pay your own Pollen through the Pollinations BYOP consent flow.</p>
+<h1>⚔️ polli-haiku duel</h1>
+<p class="sub">Two Pollinations models write a haiku on the same mood. You pick the winner; the winning haiku gets an illustration. You pay your own Pollen via Pollinations Connect.</p>
 
 <div class="card">
-  <input type="text" id="topic" placeholder="e.g. rainy morning in Jakarta, a tired cat, waiting for my code to compile">
-  <button id="go">Write haiku + art ✨</button>
-  <div id="status" class="hint"></div>
-  <pre id="haiku"></pre>
+  <div class="ask">
+    <input type="text" id="topic" placeholder="e.g. rainy morning in Jakarta, a tired cat, waiting for code to compile">
+    <button id="go">Start duel</button>
+  </div>
+  <p id="status" class="status"></p>
+</div>
+
+<div class="duel" id="duel">
+  <div class="model" id="m0">
+    <h3 id="n0">—</h3>
+    <div class="haiku" id="h0">Waiting for a duel…</div>
+    <button class="btn" id="v0" disabled>Vote this haiku</button>
+  </div>
+  <div class="model" id="m1">
+    <h3 id="n1">—</h3>
+    <div class="haiku" id="h1">Waiting for a duel…</div>
+    <button class="btn" id="v1" disabled>Vote this haiku</button>
+  </div>
+</div>
+
+<div class="card art" id="art" hidden>
+  <h3 id="winner" style="margin:0 0 6px"></h3>
+  <div class="hint">Illustration of the winning haiku, by a Pollinations image model.</div>
   <div id="imgWrap"></div>
-  <a id="download" hidden download="haiku.png">⬇ Download art</a>
 </div>
 
 <div class="card">
-  <div class="row">
-    <polli-connect app-key="pk_djDUr22y0r5komqD" budget="5" expiry="7" models="text,image"></polli-connect>
-  </div>
-  <p class="hint">Pollinations BYOP (Bring Your Own Pollen): approve a scoped key on the Pollinations consent screen and every text and image call is billed to <b>your</b> account. No secret key is pasted here, and you can revoke it any time.</p>
+  <h3 style="margin:0 0 8px">Duel record</h3>
+  <div class="board" id="board"><span class="hint">No votes yet.</span></div>
+  <p class="hint" style="margin:10px 0 0">Same prompt, different models. The point is to see how much the model changes the poem.</p>
+</div>
+
+<div class="card">
+  <polli-connect app-key="pk_djDUr22y0r5komqD" budget="5" expiry="7" models="text,image"></polli-connect>
+  <p class="hint">Pollinations BYOP: approve a scoped key on the consent screen; every text and image call is billed to <b>your</b> account. No secret key is pasted here.</p>
 </div>
 
 <script defer src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"></script>
